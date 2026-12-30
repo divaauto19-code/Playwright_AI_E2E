@@ -1,0 +1,125 @@
+name: 🎭 Playwright Tests
+
+on:
+  push:
+    branches: [master]
+
+  pull_request:
+    branches: [master]
+
+  workflow_dispatch:
+    inputs:
+      test_suite:
+        description: "Select test suite"
+        required: true
+        type: choice
+        options:
+          - test:master
+          - test:sanity
+          - test:regression
+          - test:web
+          - test:datadriven
+        default: "test:web"
+
+      browser:
+        description: "Select browser"
+        required: true
+        type: choice
+        options:
+          - chromium
+          - firefox
+          - webkit
+        default: "chromium"
+
+      mode:
+        description: "Run mode"
+        required: true
+        type: choice
+        options:
+          - headless
+          - headed
+        default: "headless"
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: windows-latest
+
+    steps:
+      - name: 📥 Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: 📦 Install Dependencies
+        run: npm ci
+
+      - name: 🎭 Install Playwright Browsers
+        run: npx playwright install
+
+      - name: ⚙️ Create .env File
+        shell: pwsh
+        run: Copy-Item .env.git .env
+
+      - name: 🧪 Run Playwright Tests
+        shell: pwsh
+        run: |
+          $suite = "${{ inputs.test_suite || 'test:web' }}"
+          $browser = "${{ inputs.browser || 'chromium' }}"
+          $mode = "${{ inputs.mode || 'headless' }}"
+
+          $tag = $suite -replace 'test:', ''
+          $browserFlag = "--project=$browser"
+
+          $arguments = @(
+            "playwright"
+            "test"
+            "--grep"
+            "@$tag"
+            $browserFlag
+            "--reporter=dot,html,allure-playwright"
+            "--output=test-results"
+          )
+
+          if ($mode -eq 'headed') {
+            $arguments += "--headed"
+          }
+
+          & npx @arguments
+
+          if ($LASTEXITCODE -ne 0) {
+            exit $LASTEXITCODE
+          }
+        env:
+          CI: "1"
+
+      - name: 📊 Upload Playwright HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: 📋 Upload Custom Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: custom-report
+          path: custom-report/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: 📈 Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results
+          path: allure-results/
+          retention-days: 30
+          if-no-files-found: warn

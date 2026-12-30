@@ -1,0 +1,27 @@
+#Dependencies
+node_modules/
+
+#Environament & Sectrets
+.env
+
+# Playwright test artifacts
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+
+#reports
+/reports/
+/allure-report/
+/allure-results/
+/custom-reports/
+
+#Others
+
+#Tools / IDE congig (Local caches, non Project files)
+.claude/
+.commandcode/
+.playwright-cli/
+.playwright-mcp/
