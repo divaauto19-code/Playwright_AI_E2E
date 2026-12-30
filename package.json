@@ -3,7 +3,8 @@
     "@axe-core/playwright": "^4.14.1",
     "@faker-js/faker": "^10.6.0",
     "ajv": "^8.20.0",
-    "allure-playwright": "^3.16.0",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.17.0",
     "csv-parse": "^7.0.3",
     "dotenv": "^18.0.10",
     "luxon": "^3.7.2",
@@ -16,7 +17,9 @@
     "@types/node": "^26.6.12"
   },
   "scripts": {
+    "test:all": "playwright test",
     "test:web": "playwright test --grep @web",
+    "test:db": "playwright test --grep @db",
     "test:master": "playwright test --grep @master",
     "test:sanity": "playwright test --grep @sanity",
     "test:regression": "playwright test --grep @regression",

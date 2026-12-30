@@ -14,11 +14,12 @@ on:
         required: true
         type: choice
         options:
-          - test:master
+          - test:master 
           - test:sanity
           - test:regression
           - test:web
           - test:datadriven
+          - test:all
         default: "test:web"
 
       browser:
